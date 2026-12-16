@@ -76,7 +76,11 @@ const t = useTranslations(lang)
     )
   }
 
-  <RenderOs platforms={project.platforms.filter(hasOsAndIcon)} />
+  {
+    project.isApp && (
+      <RenderOs platforms={project.platforms.filter(hasOsAndIcon)} />
+    )
+  }
 
   <div
     class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto px-4 sm:px-0"
