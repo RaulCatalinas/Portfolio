@@ -1,38 +1,25 @@
-export type OsIcon =
-  | 'windows-icon'
-  | 'macos-icon'
-  | 'linux-icon'
-  | 'android-icon'
-  | 'ios-icon'
+export interface Project {
+  id: number
+  name: string
+  githubRepoURL: string
+  descriptions: Descriptions
+  logoURL: null | string
+  packageURL: null | string
+  inDevelopment: boolean
+  platforms: Platform[]
+  isApp: boolean
+  technologies: string[]
+}
 
-export type Os = 'windows' | 'macos' | 'linux' | 'android' | 'ios'
-
-export interface ProjectDescriptions {
+export interface Descriptions {
   en: string
   es: string
 }
 
-interface BaseProject {
-  title: string
-  descriptions: ProjectDescriptions
-  codeUrl: string
-  inDevelopment: boolean
+export interface Platform {
+  os: string
+  downloadURL: null | string
+  icon: string
 }
 
-export interface AppProject extends BaseProject {
-  type: 'app'
-  imageUrl: string
-  altText: string
-  technologies: string[]
-  osIcons: OsIcon[]
-  githubRepoName: string
-}
-
-export interface LibraryProject extends BaseProject {
-  type: 'library'
-  packageUrl: string
-  programmingLanguage: string
-}
-
-export type Project = AppProject | LibraryProject
-export type ProjectType = Project['type']
+export type Os = 'windows' | 'macos' | 'linux' | 'android' | 'ios'

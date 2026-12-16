@@ -8,12 +8,7 @@ import RenderOs from '../renders/RenderOs.astro'
 import RenderTechnologiesLabels from '../renders/RenderTechnologiesLabels.astro'
 
 // Types
-import type {
-  Os,
-  OsIcon,
-  ProjectDescriptions,
-  ProjectType
-} from '@/types/projects'
+import type { Project } from '@/types/projects'
 
 // i18n
 import { getLangFromUrl, useTranslations } from '@/i18n/utils'
@@ -21,35 +16,14 @@ import { getLangFromUrl, useTranslations } from '@/i18n/utils'
 // Astro
 import { Image } from 'astro:assets'
 
+// Utils
+import { hasOsAndIcon } from '@/utils/platforms'
+
 interface Props {
-  title: string
-  descriptions: ProjectDescriptions
-  type: ProjectType
-  programmingLanguage?: string
-  imageUrl?: string
-  altText?: string
-  technologies?: string[]
-  packageUrl?: string
-  inDevelopment: boolean
-  codeUrl: string
-  osIcons?: OsIcon[]
-  githubRepoName?: string
+  project: Project
 }
 
-const {
-  title,
-  descriptions,
-  inDevelopment,
-  codeUrl,
-  type,
-  programmingLanguage,
-  imageUrl,
-  altText,
-  technologies,
-  packageUrl,
-  osIcons,
-  githubRepoName
-} = Astro.props
+const { project } = Astro.props
 
 const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
@@ -58,20 +32,14 @@ const t = useTranslations(lang)
 <article
   class={`
     flex flex-col items-center text-center bg-neutral-300 transition-colors
-    dark:bg-neutral-800 rounded-xl ${imageUrl ? 'p-8' : 'p-6'}
+    dark:bg-neutral-800 rounded-xl ${project.logoURL ? 'p-8' : 'p-6'}
   `}
 >
-  <span
-    class="text-xs font-medium text-blue-700 dark:text-blue-300/80 mb-4 uppercase tracking-widest transition-colors"
-  >
-    {`${type}${programmingLanguage ? ` • ${programmingLanguage}` : ''}`}
-  </span>
-
   {
-    imageUrl && altText && (
+    project.logoURL && (
       <Image
-        src={imageUrl}
-        alt={altText}
+        src={project.logoURL}
+        alt={`${project.name} logo`}
         width={125}
         height={125}
         loading="lazy"
@@ -84,37 +52,37 @@ const t = useTranslations(lang)
   <div
     class="flex flex-col md:flex-row items-center justify-center gap-6 mb-3 w-max"
   >
-    <h3 class="text-2xl font-semibold">{title}</h3>
-    <RenderDevelopmentStatus {inDevelopment} />
+    <h3 class="text-2xl font-semibold">{project.name}</h3>
+    <RenderDevelopmentStatus inDevelopment={project.inDevelopment} />
   </div>
 
   <p
     class={`
       text-neutral-800 dark:text-gray-400 mb-6 leading-relaxed
       transition-colors text-pretty whitespace-pre-line
-      ${imageUrl ? 'grow' : ''}
+      ${project.logoURL ? 'grow' : ''}
     `}
   >
-    {descriptions[lang]}
+    {project.descriptions[lang]}
   </p>
 
   {
-    technologies && (
+    project.technologies && (
       <RenderTechnologiesLabels
-        technologies={technologies}
+        technologies={project.technologies}
         type="secondary"
         styles="mb-6"
       />
     )
   }
 
-  {osIcons != null && osIcons.length !== 0 && <RenderOs {osIcons} />}
+  <RenderOs platforms={project.platforms.filter(hasOsAndIcon)} />
 
   <div
     class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto px-4 sm:px-0"
   >
     <LinkAsButtonWithIcon
-      href={codeUrl}
+      href={project.githubRepoURL}
       text={t('featureProjects.viewCode')}
       type="primary"
       imageUrl="/icons/github.svg"
@@ -126,9 +94,9 @@ const t = useTranslations(lang)
       iconStyles="invert"
     />
     {
-      packageUrl && (
+      project.packageURL && (
         <LinkAsButton
-          href={packageUrl}
+          href={project.packageURL}
           text={t('featureProjects.viewPackage')}
           type="secondary"
           styles="w-full sm:w-auto"
@@ -137,22 +105,16 @@ const t = useTranslations(lang)
     }
 
     {
-      type === 'app' &&
-        githubRepoName !== undefined &&
-        osIcons !== undefined && (
-          <DownloadButton
-            text={t('featureProjects.downloadText')}
-            githubRepoName={githubRepoName}
-            inDevelopment={inDevelopment}
-            imgAltText={t('featureProjects.downloadIconAtlText')}
-            dropdownSelectOsTitle={t('featureProjects.dropdownSelectOsTitle')}
-            downloadingText={t('featureProjects.downloadingText')}
-            availableOs={osIcons.map(
-              osIcon => osIcon.replace('-icon', '') as Os
-            )}
-            client:visible
-          />
-        )
+      project.isApp && (
+        <DownloadButton
+          text={t('featureProjects.downloadText')}
+          inDevelopment={project.inDevelopment}
+          imgAltText={t('featureProjects.downloadIconAtlText')}
+          dropdownSelectOsTitle={t('featureProjects.dropdownSelectOsTitle')}
+          platforms={project.platforms}
+          client:visible
+        />
+      )
     }
   </div>
 </article>

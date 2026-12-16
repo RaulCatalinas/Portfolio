@@ -2,13 +2,13 @@
 import { defineConfig } from 'astro/config'
 
 // Plugins
+import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 
 // Integrations
+import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import robotsTxt from 'astro-robots-txt'
-
-import react from '@astrojs/react'
 
 // https://astro.build/config
 export default defineConfig({
@@ -16,6 +16,10 @@ export default defineConfig({
     plugins: [
       tailwindcss({
         optimize: true
+      }),
+      babel({
+        parallel: true,
+        plugins: ['babel-plugin-react-compiler']
       })
     ]
   },
@@ -30,14 +34,5 @@ export default defineConfig({
 
   site: 'https://raulcatalinas.vercel.app',
 
-  integrations: [
-    sitemap(),
-    robotsTxt(),
-    react({
-      babel: {
-        minified: true,
-        plugins: ['babel-plugin-react-compiler']
-      }
-    })
-  ]
+  integrations: [sitemap(), robotsTxt(), react()]
 })

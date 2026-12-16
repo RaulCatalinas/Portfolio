@@ -1,24 +1,13 @@
 ---
-// Constants
-import { ICON_SIZES } from '@/constants/sizes'
-
-// Utils
-import { capitalizeFirstLetter } from '@/utils/capitalize-first-letter'
-
-// Types
-import type { OsIcon } from '@/types/projects'
-
-// Astro
+import { getLangFromUrl, useTranslations } from '@/i18n/utils'
+import type { Platform } from '@/types/projects'
 import { Image } from 'astro:assets'
 
-// i18N
-import { getLangFromUrl, useTranslations } from '@/i18n/utils'
-
 interface Props {
-  osIcons: OsIcon[]
+  platforms: Platform[]
 }
 
-const { osIcons } = Astro.props
+const { platforms } = Astro.props
 
 const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
@@ -28,28 +17,34 @@ const t = useTranslations(lang)
   <p
     class={`
       text-center text-black dark:text-white
-      ${osIcons.length < 3 ? 'text-sm' : 'text-base'}
+      ${platforms.length < 3 ? 'text-sm' : 'text-base'}
     `}
   >
     {t('featureProjects.availableFor')}
   </p>
 
-  <div class="flex flex-row gap-4 mb-6 items-center justify-center">
+  <div
+    class="flex flex-row flex-wrap gap-3 sm:gap-4 mb-6 items-center justify-center"
+  >
     {
-      osIcons.map(osIcon => (
-        <Image
-          src={`/icons/${osIcon}.svg`}
-          alt={capitalizeFirstLetter(osIcon.split('-')[0])}
-          decoding="async"
-          loading="lazy"
-          width={ICON_SIZES[osIcon]}
-          height={ICON_SIZES[osIcon]}
-          class={`
-            ${osIcon === 'macos-icon' ? 'invert dark:invert-0' : ''}
-            ${osIcon === 'ios-icon' ? 'invert-0 dark:invert' : ''}
-          `}
-        />
-      ))
+      platforms.map(({ os, icon }) => {
+        const name = os.toLowerCase()
+
+        return (
+          <Image
+            src={icon}
+            alt={os}
+            decoding="async"
+            loading="lazy"
+            width={32}
+            height={32}
+            class={`
+              ${name === 'macos' ? 'invert dark:invert-0' : ''}
+              ${name === 'ios' ? 'invert-0 dark:invert' : ''}
+            `}
+          />
+        )
+      })
     }
   </div>
 </div>
