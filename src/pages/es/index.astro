@@ -8,12 +8,20 @@ import ProjectsSection from '@/components/sections/ProjectsSection.astro'
 import Layout from '@/layouts/Layout.astro'
 
 // Constants
-import { PROJECTS } from '@/constants/projects'
 import { SOCIAL_NETWORKS } from '@/constants/social-networks'
 import { TECHNICAL_SKILLS } from '@/constants/technical-skills'
 
 // i18n
 import { getLangFromUrl, useTranslations } from '@/i18n/utils'
+
+// API
+import { GET } from '../api/get-apps'
+
+// Types
+import type { Project } from '@/types/projects'
+
+const res = await GET(Astro)
+const projects: Project[] = await res.json()
 
 const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
@@ -25,7 +33,7 @@ const t = useTranslations(lang)
   <main>
     <HeroSection />
     <AboutSection technicalSkills={TECHNICAL_SKILLS} />
-    <ProjectsSection projects={PROJECTS} />
+    <ProjectsSection {projects} />
   </main>
 
   <Footer socialNetworks={SOCIAL_NETWORKS} />
