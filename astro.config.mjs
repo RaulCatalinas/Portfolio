@@ -8,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite'
 // Integrations
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
+import vercel from '@astrojs/vercel'
 import robotsTxt from 'astro-robots-txt'
 
 // https://astro.build/config
@@ -33,6 +34,9 @@ export default defineConfig({
   },
 
   site: 'https://raulcatalinas.vercel.app',
-
-  integrations: [sitemap(), robotsTxt(), react()]
+  integrations: [sitemap(), robotsTxt(), react()],
+  adapter: vercel({
+    imageService: false
+  }),
+  output: 'server'
 })
