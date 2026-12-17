@@ -1,15 +1,21 @@
 ---
-import { getLangFromUrl, useTranslations } from '@/i18n/utils'
+// i18n
+import { useTranslations } from '@/i18n/utils'
+
+//Types
+import type { AppLanguages } from '@/types/languages'
 import type { Platform } from '@/types/projects'
+
+// Astro
 import { Image } from 'astro:assets'
 
 interface Props {
   platforms: Platform[]
+  lang: AppLanguages
 }
 
-const { platforms } = Astro.props
+const { platforms, lang } = Astro.props
 
-const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
 ---
 

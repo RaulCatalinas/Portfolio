@@ -1,30 +1,26 @@
 ---
+// Layouts
+import Layout from '@/layouts/Layout.astro'
+
 // Components
 import Footer from '@/components/footers/Footer.astro'
 import Header from '@/components/headers/Header.astro'
 import AboutSection from '@/components/sections/AboutSection.astro'
 import HeroSection from '@/components/sections/HeroSection.astro'
 import ProjectsSection from '@/components/sections/ProjectsSection.astro'
-import Layout from '@/layouts/Layout.astro'
 
 // Constants
 import { SOCIAL_NETWORKS } from '@/constants/social-networks'
 import { TECHNICAL_SKILLS } from '@/constants/technical-skills'
 
 // i18n
+import ProjectsFallback from '@/components/sections/ProjectsFallback.astro'
 import { getLangFromUrl, useTranslations } from '@/i18n/utils'
-
-// API
-import { GET } from './api/get-apps'
-
-// Types
-import type { Project } from '@/types/projects'
-
-const res = await GET(Astro)
-const projects: Project[] = await res.json()
 
 const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
+
+export const prerender = true
 ---
 
 <Layout>
@@ -33,7 +29,9 @@ const t = useTranslations(lang)
   <main>
     <HeroSection />
     <AboutSection technicalSkills={TECHNICAL_SKILLS} />
-    <ProjectsSection {projects} />
+    <ProjectsSection {lang} server:defer>
+      <ProjectsFallback slot="fallback" {lang} />
+    </ProjectsSection>
   </main>
 
   <Footer socialNetworks={SOCIAL_NETWORKS} />

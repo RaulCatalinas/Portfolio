@@ -4,28 +4,34 @@ import SectionLayout from '@/layouts/SectionLayout.astro'
 import AppCard from '../cards/AppCard.astro'
 
 // Types
+import type { AppLanguages } from '@/types/languages'
 import type { Project } from '@/types/projects'
 
 // i18n
-import { getLangFromUrl, useTranslations } from '@/i18n/utils'
+import { useTranslations } from '@/i18n/utils'
+
+// API
+import { GET } from '@/pages/api/get-apps'
+
+const res = await GET(Astro)
+const projects: Project[] = await res.json()
 
 interface Props {
-  projects: Project[]
+  lang: AppLanguages
 }
 
-const { projects } = Astro.props
+const { lang } = Astro.props
 
-const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
 ---
 
 <SectionLayout title={t('featureProjects.sectionTitle')} id="projects">
   <div
-    class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 text-black dark:text-white max-w-5xl mx-auto transition-colors"
+    class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 text-black dark:text-white max-w-5xl mx-auto transition-colors w-full"
   >
     {
       projects.map(project => {
-        return <AppCard {project} />
+        return <AppCard {project} {lang} />
       })
     }
   </div>
